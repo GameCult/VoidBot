@@ -552,8 +552,6 @@ function restrictMcpServersToRepoFaceExploration(
   role?: string,
 ): NonNullable<OwnerCodexProviderOptions["mcpServers"]> {
   const allowedTools = [
-    "search_history",
-    "get_message_context",
     "list_indexed_repos",
     "search_sources",
     "get_source_context",

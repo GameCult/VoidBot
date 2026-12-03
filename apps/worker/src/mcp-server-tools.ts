@@ -89,20 +89,36 @@ export const DEFAULT_MCP_TOOL_ALLOWLIST: ReadonlySet<string> = new Set([
   "get_exact_source_document",
 ]);
 
+export const DISCORD_HISTORY_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "search_history",
+  "get_message_context",
+]);
+
 export function resolveMcpToolAllowlist(
   rawAllowlist: string | undefined = process.env.VOIDBOT_MCP_TOOL_ALLOWLIST,
+  allowDiscordHistory: boolean = process.env.VOIDBOT_ALLOW_DISCORD_HISTORY === "1",
 ): ReadonlySet<string> {
   const raw = rawAllowlist?.trim();
-  if (!raw) {
-    return DEFAULT_MCP_TOOL_ALLOWLIST;
+  const candidates = raw
+    ? new Set(
+        raw
+          .split(",")
+          .map((entry) => entry.trim())
+          .filter(Boolean),
+      )
+    : DEFAULT_MCP_TOOL_ALLOWLIST;
+
+  if (allowDiscordHistory) {
+    return candidates;
   }
 
-  return new Set(
-    raw
-      .split(",")
-      .map((entry) => entry.trim())
-      .filter(Boolean),
-  );
+  const filtered = new Set<string>();
+  for (const tool of candidates) {
+    if (!DISCORD_HISTORY_TOOL_NAMES.has(tool)) {
+      filtered.add(tool);
+    }
+  }
+  return filtered;
 }
 
 export function registerVoidbotTools(

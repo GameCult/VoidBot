@@ -1,12 +1,9 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { DEFAULT_RETRIEVAL_RESULT_LIMIT } from "@voidbot/shared";
-import { searchHistoryWithArchiveFallback } from "@voidbot/rag";
 
 import { type VoidbotMcpContext } from "./mcp-server-context";
 import {
-  formatArchivedMessage,
-  formatHistoryResults,
   formatSourceResults,
   getRequiredVariable,
   jsonResource,
@@ -41,11 +38,13 @@ export function registerVoidbotResources(
     {
       title: "Retrieval Guide",
       description:
-        "Quick guide to the available semantic-search resource templates for history, source, and lore retrieval.",
+        "Quick guide to the available semantic-search resource templates for source and lore retrieval (archived Discord history is disabled).",
       mimeType: "application/json",
     },
     async (uri) =>
       jsonResource(uri, {
+        notice:
+          "Archived Discord history resources and reads are disabled per gamecult-chat:ruling:discord-taints-training.",
         resources: [
           {
             uri: "voidbot://repos/indexed",
@@ -53,14 +52,6 @@ export function registerVoidbotResources(
           },
         ],
         templates: [
-          {
-            uriTemplate: "voidbot://history/search/{query}",
-            purpose: "Semantic search across archived Discord history.",
-          },
-          {
-            uriTemplate: "voidbot://history/context/{messageId}",
-            purpose: "Fetch a surrounding conversation window around one archived message.",
-          },
           {
             uriTemplate: "voidbot://sources/search/{query}",
             purpose: "Semantic search across all indexed source trees and lore repositories.",
@@ -75,64 +66,6 @@ export function registerVoidbotResources(
           },
         ],
       }),
-  );
-
-  server.registerResource(
-    "history_search",
-    new ResourceTemplate("voidbot://history/search/{query}", { list: undefined }),
-    {
-      title: "History Search",
-      description:
-        "Semantic search across archived Discord history.",
-      mimeType: "application/json",
-    },
-    async (uri, variables) => {
-      const query = getRequiredVariable(variables, "query", "history search");
-      const results = await searchHistoryWithArchiveFallback({
-        retrievalService: context.retrievalService,
-        archiveRepository: context.archiveRepository,
-        query,
-        limit: DEFAULT_RETRIEVAL_RESULT_LIMIT,
-      });
-
-      return jsonResource(uri, {
-        query,
-        resultCount: results.length,
-        results: formatHistoryResults(results),
-      });
-    },
-  );
-
-  server.registerResource(
-    "history_context",
-    new ResourceTemplate("voidbot://history/context/{messageId}", { list: undefined }),
-    {
-      title: "History Context",
-      description:
-        "Fetch the surrounding conversation window for one archived Discord message ID.",
-      mimeType: "application/json",
-    },
-    async (uri, variables) => {
-      const messageId = getRequiredVariable(variables, "messageId", "history context");
-      const anchor = await context.archiveRepository.get(messageId);
-
-      if (!anchor) {
-        return jsonResource(uri, {
-          found: false,
-          messageId,
-          messages: [],
-        });
-      }
-
-      const messages = await context.archiveRepository.listContextWindow(messageId, 2, 2);
-
-      return jsonResource(uri, {
-        found: true,
-        messageId,
-        count: messages.length,
-        messages: messages.map((message) => formatArchivedMessage(message, messageId)),
-      });
-    },
   );
 
   server.registerResource(
