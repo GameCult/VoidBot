@@ -82,28 +82,37 @@ const READ_ONLY_ANNOTATIONS = {
 const DEFAULT_ODIN_STORE_PATH = path.resolve(process.cwd(), "..", "Odin", "scratch", "odin", "odin.ccmp");
 const ODIN_SURFACE_KEY = "surface:gamecult.network.status";
 
-function isMcpToolAllowed(name: string): boolean {
-  const raw = process.env.VOIDBOT_MCP_TOOL_ALLOWLIST?.trim();
+export const DEFAULT_MCP_TOOL_ALLOWLIST: ReadonlySet<string> = new Set([
+  "list_indexed_repos",
+  "search_sources",
+  "get_source_context",
+  "get_exact_source_document",
+]);
+
+export function resolveMcpToolAllowlist(
+  rawAllowlist: string | undefined = process.env.VOIDBOT_MCP_TOOL_ALLOWLIST,
+): ReadonlySet<string> {
+  const raw = rawAllowlist?.trim();
   if (!raw) {
-    return true;
+    return DEFAULT_MCP_TOOL_ALLOWLIST;
   }
 
-  const allowed = new Set(
+  return new Set(
     raw
       .split(",")
       .map((entry) => entry.trim())
       .filter(Boolean),
   );
-  return allowed.has(name);
 }
 
 export function registerVoidbotTools(
   server: McpServer,
   context: VoidbotMcpContext,
 ): void {
+  const allowedTools = resolveMcpToolAllowlist();
   const registerIfAllowed = (...args: any[]): void => {
     const [name] = args;
-    if (!isMcpToolAllowed(name)) {
+    if (!allowedTools.has(name)) {
       return;
     }
     (server.registerTool as any)(...args);
