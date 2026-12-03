@@ -1,26 +1,22 @@
 experiment:
   name: VoidBot
-  status: active
-  phase: hardening
+  status: frozen
+  phase: frozen
   premise: >
-    Keep VoidBot operable as a Discord-native assistant with real retrieval,
-    durable ops, and explicit project memory surfaces instead of letting
-    continuity dissolve into transcript fog.
+    Retired on 2026-10-22 and frozen pending full retirement
+    (eureka-body:follow_up:voidbot-retirement,
+    void-body:ruling:stewardship-and-voidbot-teardown-2026-12-03).
+    Never read archived Discord through VoidBot
+    (gamecult-chat:ruling:discord-taints-training).
 
 objective:
   primary: >
-    Maintain and extend VoidBot as a Discord-native assistant for GameCult with
-    grounded answers from archived Discord history, indexed source trees, and
-    Aetheria lore, while keeping the system understandable enough to modify
-    safely.
+    Frozen historical VoidBot repository pending full retirement. Never read
+    archived Discord through VoidBot (gamecult-chat:ruling:discord-taints-training).
   current: >
-    Keep the recovered read-only archive/source retrieval organ healthy on
-    surviving old Yggdrasil while the newly admitted source-refresh writer
-    completes its first recovery pass. The query path remains live and
-    read-only; `voidbot-source-refresh.service` owns public-repository mirroring
-    and coordinated archive/Qdrant writes outside the retrieval MCP boundary.
-    Keep Discord, worker jobs, Personas, moderation, and delivery stopped until
-    their missing authority and credentials are deliberately rebuilt.
+    Deactivated and frozen pending full retirement. Default MCP tool exposure
+    fails closed to non-Discord read-only source-retrieval tools only; Discord,
+    worker jobs, Personas, moderation, and delivery remain stopped.
 
 constraints:
   - Disaster recovery currently targets trusted old Yggdrasil at 94.130.75.184; retired Big Yggdrasil at 94.130.223.131 is not a GameCult host and must not be trusted or targeted.
@@ -39,8 +35,7 @@ invariants:
   - Scratch is temporary and disposable.
   - Evidence is durable and distilled; routine activity proof belongs in git history, commits, smoke artifacts, or targeted logs.
   - Jobs, audit events, interaction memory, and rate-limit state live in Postgres; vectors live in Qdrant; archives, artifacts, logs, and backups remain under `.voidbot/`.
-  - Source, repo, and lore answers should use source-side retrieval when the reply depends on indexed facts; the hinting is advisory, not a lexical veto.
-  - When GameCult history, repo, or lore retrieval can answer the question, use the VoidBot MCP surfaces before raw repo spelunking.
+  - Source, repo, and lore answers should use source-side retrieval only when needed; archived Discord history must never be read through VoidBot (`gamecult-chat:ruling:discord-taints-training`).
 
 data_flow:
   observe:
@@ -63,7 +58,7 @@ data_flow:
 
 active_subgoals:
   - Keep the deployed read-only `get_exact_source_document` contract inside the recovery allow-list. The source archive remains the sole owner; consumers hash and receipt returned content. Yggdrasil release `20260816T193315Z-c88c71909dbc` and the Starfire full-document witness prove the live path.
-  - Treat `notes/agent-swarm-teardown-plan-2026-05-21.md` as the historical teardown authority and the restart checklist. The repo Face swarm is live again, but only because the scheduler, prompt, model-output logs, parent Interpreter, Bifrost routing, and worker side-effect rails now have explicit observable boundaries. Keep watching for prompt/parser/transport Jenga before adding new swarm features.
+  - Historical note: `notes/agent-swarm-teardown-plan-2026-05-21.md` was the May 2026 teardown checklist. The repo Face swarm is retired and frozen (not live); VoidBot retired on `2026-10-22` and is frozen pending full retirement (`eureka-body:follow_up:voidbot-retirement`, `void-body:ruling:stewardship-and-voidbot-teardown-2026-12-03`).
   - Make the new project-state surfaces the default continuity path for nontrivial VoidBot work.
   - Keep the rebuilt moderation/self-state foundation on canonical CultCache `.cc` typed operations, never an editable JSON working projection.
   - The source-level `apps/persona-scheduler` design assigns repo Face and native Persona turn pulses to one scheduler process. Its `initiative-engine.ts` owns participant reconciliation, operator heat/speed projection, semantic-pressure commits, wall-clock advancement, active-turn freeze/completion recovery, queue-result commits, stale rescheduling, mention priority, rest/idle eligibility, and ready-order selection as a pure state machine. `state-store.ts` is the sole persistence/migration port: canonical state is one typed `voidbot.persona_scheduler_state` record in `repo-face-heartbeats.cc`; the old JSON shape is accepted only as a one-time migration source and emitted afterward only as a debug/dashboard projection. Missing state is explicit, malformed CultCache fails closed, and the backing store promotes atomic MessagePack writes. Discord attention crosses through immutable per-mention `voidbot.persona_attention_command` CultCache inbox documents resolved from that same canonical path; the bot creates commands, while the scheduler alone ingests, deduplicates, commits, and acknowledges them after durable state. `active-turn-source.ts` reports only Persona job liveness and may fail stale queue claims; it has no Void lock or moderation authority. Persona initiative never registers or dispatches a built-in Void system participant. No current Yggdrasil process runs this scheduler or the independent moderation, rumination, physiology, memory, and candidate-delivery organs.
@@ -105,7 +100,7 @@ accepted_design:
   - Deterministic cleanup code should not become a permanent organ just because recent manual cleanup requests accidentally produced compensators. The desired architecture prevents bad state from entering, then uses narrow migrations for historical debris.
   - `owner_codex` and `local_llm` remain distinct lanes with different tool-execution and safety posture.
   - Ephemeral room-reading should come from an explicit local-LLM sidecar inference pass plus raw recent-message evidence, not from a rules bucket pretending to understand natural language.
-  - The VoidBot MCP server is the preferred search plane for archived Discord, indexed GameCult repos, Aetheria lore, and owner notifications.
+  - Historical note: the VoidBot MCP server previously served archived Discord, indexed GameCult repos, Aetheria lore, and owner notifications; under `gamecult-chat:ruling:discord-taints-training` and `void-body:ruling:stewardship-and-voidbot-teardown-2026-12-03`, archived Discord must never be read and the default fail-closed MCP allowlist exposes only non-Discord read-only source retrieval.
   - Bot-directed prompts should remain in the raw Discord archive for forensics, but default history indexing and retrieval should treat them as toxic self-reference rather than ordinary community memory.
   - Moderation review should run as a separate local Codex scheduled loop with tracked rules prompt surfaces plus one ignored structured state file, escalating via `notify_owner` instead of pretending the live Discord bot is a silent auto-punishment machine.
   - The moderation agent should think of itself as a constructive participant as well as a reviewer, and its ignored structured state should follow a Ghostlight-shaped identity/canonical-state/goals/memories/overlays/runtime split rather than a flat notes bucket.
@@ -293,5 +288,5 @@ rejected_paths:
     reason: sleep/distillation that collapses concrete claims into generic abstraction creates memory nonsense and then forces later cleanup compensators
 
 current_status:
-  summary: Yggdrasil VoidBot revision `3fa4a8742060ac54b9f0e27b8d8751db76fd3a8c` retains the typed swarm publisher and read-only `voidbot-retrieval.service`. Source-writer restoration and continuity are achieved under gamecult-ops revision `a1c5fc8bec7f7aaf565d8cddcf486605021c7416`: systemd oneshot `voidbot-source-refresh.service` has a 24-hour timeout, its hourly timer is active, and `/usr/local/sbin/refresh-voidbot-sources` processes one repository per stable `voidbot-source-indexer` container while removing a repo from pending only after success and logging `embedded_chunks=N/total`. The redesigned live pass is PID 2279696, `phase=index`, `detail=repo_1_of_56:AetheriaEve`, with 56 repos pending and witness `Repo AetheriaEve: embedded_chunks=64/3739`; Qdrant is green at approximately 93,701 points. Aetheria is already committed and excluded from reconstructed pending. Before that commit, the measured outstanding delta was 69,060 chunks across 51 repos. Full catch-up and final collection agreement remain pending. Discord, worker, Persona scheduler, Postgres, and resident cognition organs remain absent.
-  next_action: Keep observing PID 2279696 through `/srv/voidbot/retrieval/status/source-refresh.status`, `/srv/voidbot/retrieval/log/source-refresh.log`, and `/srv/voidbot/retrieval/status/pending-repos.txt`. Writer service restoration is complete; corpus recovery is not. Verify per-repo progress continues, each success durably leaves pending, the full pass settles with no pending work, archive and Qdrant agree, the read-only MCP lists/searches exact current sources, the hourly timer remains active, and no stale indexer container survives.
+  summary: VoidBot retired on 2026-10-22 and is frozen pending full retirement (`eureka-body:follow_up:voidbot-retirement`, `void-body:ruling:stewardship-and-voidbot-teardown-2026-12-03`). Discord, worker, Persona/repo-Face swarm, Postgres, and resident cognition organs are stopped. `VOIDBOT_MCP_TOOL_ALLOWLIST` fails closed to non-Discord read-only source retrieval (`list_indexed_repos`, `search_sources`, `get_source_context`, `get_exact_source_document`). Never read archived Discord through VoidBot (`gamecult-chat:ruling:discord-taints-training`).
+  next_action: Keep VoidBot frozen pending full retirement teardown; do not reactivate Discord history retrieval or the retired Face swarm.
